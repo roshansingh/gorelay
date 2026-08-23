@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/roshansingh/gorelay/internal/api"
+	"github.com/roshansingh/gorelay/internal/event"
 	"github.com/roshansingh/gorelay/internal/store/sqlite"
 	"github.com/roshansingh/gorelay/internal/webhook"
 )
@@ -25,8 +26,9 @@ func main() {
 	defer store.Close()
 
 	webhookService := webhook.NewService(store)
+	eventService := event.NewService(store)
 
-	handler := api.NewHandler(webhookService)
+	handler := api.NewHandler(webhookService, eventService)
 
 	mux := http.NewServeMux()
 
@@ -40,7 +42,7 @@ func main() {
 	// You can move events onto Handler later too.
 	mux.HandleFunc(
 		"POST /events",
-		api.AddEvents,
+		handler.CreateEvent,
 	)
 
 	logger.Info("starting gorelay", "port", 8080)
